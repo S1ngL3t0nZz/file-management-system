@@ -15,10 +15,19 @@ e2e/node_modules/
 .DS_Store
 Thumbs.db
 
-# Environment
+# Environment & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+application-local.properties
+application-local.yml
+application-secret*.properties
+application-secret*.yml
 
 # Crash logs (JVM / Node)
 hs_err_pid*.log
