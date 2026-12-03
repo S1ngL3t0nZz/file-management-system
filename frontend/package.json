@@ -1,0 +1,21 @@
+{
+  "name": "notes-manager-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "daisyui": "^5.8.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^6.4.6"
+  }
+}

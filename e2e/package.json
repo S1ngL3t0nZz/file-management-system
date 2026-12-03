@@ -1,0 +1,16 @@
+{
+  "name": "notes-manager-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Opaque-box Playwright E2E and responsive viewport verification suite (local Chrome/Edge)",
+  "scripts": {
+    "check": "node --check src/browser.mjs && node --check src/reporter.mjs && node --check src/selectors.mjs && node --check src/viewport.mjs && node --check tests/launch-smoke.mjs && node --check tests/notes.e2e.mjs",
+    "smoke:browser": "node tests/launch-smoke.mjs",
+    "test": "node tests/notes.e2e.mjs",
+    "test:headed": "node -e \"process.env.E2E_HEADLESS='false'; import('./tests/notes.e2e.mjs');\""
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

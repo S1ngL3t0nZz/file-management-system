@@ -1,0 +1,52 @@
+# =====================================================================
+# Simple File Management System — Local Development
+#
+# Services:
+#   backend  — Spring Boot API (H2 file-based DB, port 8080)
+#   frontend — Vite dev server (port 5173, proxies /api to backend)
+#
+# Usage:
+#   docker compose up          # start both services
+#   docker compose down        # stop and remove
+# =====================================================================
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend-builder
+    # In dev we run the app via Maven so changes reload; in prod use the jar.
+    command: >
+      sh -c "mvn spring-boot:run -Dspring-boot.run.jvmArguments='-Dserver.port=8080'"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend:/app/backend
+      - ~/.m2:/root/.m2
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:h2:file:./data/notesdb;AUTO_SERVER=TRUE
+      - SPRING_DATASOURCE_USERNAME=sa
+      - SPRING_DATASOURCE_PASSWORD=
+      - H2_CONSOLE_ENABLED=true
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+    profiles:
+      - dev
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app/frontend
+    command: sh -c "npm ci && npm run dev"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app/frontend
+      - ./frontend/node_modules:/app/frontend/node_modules
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8080
+    depends_on:
+      - backend
+    profiles:
+      - dev
+
+# Run with:  docker compose --profile dev up
