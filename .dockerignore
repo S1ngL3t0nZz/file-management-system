@@ -1,0 +1,8 @@
+node_modules
+backend/target
+frontend/dist
+*.log
+*.zip
+.git
+.gitignore
+.dockerignore

@@ -7,12 +7,12 @@
 # ---------------------------------------------------------------
 # Stage 1: Build the Vue 3 frontend (Vite)
 # ---------------------------------------------------------------
-FROM node:20-alpine AS frontend-builder
+FROM node:20-slim AS frontend-builder
 WORKDIR /app/frontend
 
-# Install dependencies
+# Install all dependencies (fresh resolve avoids platform-specific binary mismatches)
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm install
 
 # Copy source and build
 COPY frontend/ ./
@@ -40,17 +40,23 @@ RUN mvn -q -e package -DskipTests
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Create non-root user
-RUN addgroup -S app && adduser -S app -G app
+# Install wget for healthcheck
+RUN apk add --no-cache wget
+
+# Create non-root user and writable data directory for H2 fallback
+RUN addgroup -S app && adduser -S app -G app \
+    && mkdir -p /app/data /app/backend/target \
+    && chown -R app:app /app
+
+COPY --from=backend-builder --chown=app:app /app/backend/target/notes-backend-1.0.0.jar /app/backend/target/notes-backend-1.0.0.jar
 USER app
 
 # Expose the port Railway injects via $PORT (default 8080)
 EXPOSE 8080
 
-# Run the fat jar
+# Run the fat jar — Spring Boot picks up $PORT from application.properties (server.port=${PORT:8080})
 ENTRYPOINT ["java", "-jar", "/app/backend/target/notes-backend-1.0.0.jar"]
-COPY --from=backend-builder /app/backend/target/notes-backend-1.0.0.jar /app/backend/target/notes-backend-1.0.0.jar
 
 # Healthcheck for Railway / container orchestrators
-HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-  CMD wget -qO- http://localhost:8080/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD sh -c 'wget -qO- "http://localhost:${PORT:-8080}/api/health" || exit 1'

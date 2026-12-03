@@ -15,22 +15,17 @@
   restartPolicyType = "on_failure"
   restartPolicyMaxRetries = 10
 
-  [deploy.domains]
-    # Add your Railway-generated domain here after first deploy,
-    # e.g. notes-manager-production.up.railway.app
-
 [[services]]
   name = "notes-backend"
   source = "."
 
   [services.variables]
-  # Java / Spring Boot
-  SPRING_BOOT_VERSION = "3.4.5"
+  # Java / Spring Boot memory for Railway containers
   JAVA_TOOL_OPTIONS = "-XX:MaxRAMPercentage=75.0 -Dfile.encoding=UTF-8"
 
   # Database: Railway MySQL plugin provides MYSQLHOST/MYSQLPORT/MYSQLDATABASE/MYSQLUSER/MYSQLPASSWORD
   # The RailwayMysqlEnvironmentPostProcessor auto-wires these into Spring Data JPA.
-  # If you prefer H2 (ephemeral, resets on redeploy), leave these unset.
+  # If you prefer H2 (ephemeral, resets on redeploy), do not add the MySQL plugin.
 
   # CORS: allow your frontend Railway domain + localhost for dev
   # Replace https://your-frontend.railway.app with your actual frontend domain.

@@ -6,8 +6,8 @@
 #   frontend — Vite dev server (port 5173, proxies /api to backend)
 #
 # Usage:
-#   docker compose up          # start both services
-#   docker compose down        # stop and remove
+#   docker compose --profile dev up --build
+#   docker compose --profile dev down
 # =====================================================================
 
 services:
@@ -16,7 +16,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: backend-builder
-    # In dev we run the app via Maven so changes reload; in prod use the jar.
     command: >
       sh -c "mvn spring-boot:run -Dspring-boot.run.jvmArguments='-Dserver.port=8080'"
     ports:
@@ -36,17 +35,17 @@ services:
   frontend:
     image: node:20-alpine
     working_dir: /app/frontend
-    command: sh -c "npm ci && npm run dev"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     ports:
       - "5173:5173"
     volumes:
       - ./frontend:/app/frontend
-      - ./frontend/node_modules:/app/frontend/node_modules
     environment:
-      - VITE_API_BASE_URL=http://localhost:8080
+      - VITE_PROXY_TARGET=http://backend:8080
+      - HOST=0.0.0.0
     depends_on:
       - backend
     profiles:
       - dev
 
-# Run with:  docker compose --profile dev up
+# Run with:  docker compose --profile dev up --build
